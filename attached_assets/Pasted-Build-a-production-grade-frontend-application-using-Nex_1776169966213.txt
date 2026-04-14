@@ -1,0 +1,261 @@
+Build a production-grade frontend application using Next.js (App Router) with React 19 and TypeScript.
+
+Project Name: Smart Finance AI – Expense & Income Intelligence Dashboard (India-Focused)
+
+Goal:
+Create a modern, scalable fintech-style dashboard that helps users track expenses, income, and financial behavior with AI-powered insights and a chatbot assistant.
+
+---
+
+1. Tech Stack & Architecture:
+
+* Next.js (App Router)
+* React 19 (functional components)
+* TypeScript (strict typing)
+* Tailwind CSS + shadcn/ui + Radix UI
+* Folder structure:
+  /app
+  /components
+  /features
+  /services
+  /hooks
+  /types
+  /utils
+
+---
+
+2. Core Features:
+
+A. Dashboard Overview
+
+* KPI Cards:
+
+  * Total Balance (Income - Expense)
+  * Total Income (₹ INR)
+  * Total Expenses (₹ INR)
+  * Savings Rate (%)
+
+* Time Filters:
+
+  * Daily / Weekly / Monthly view toggle
+
+* Charts:
+
+  * Expense vs Income (Bar chart)
+  * Category breakdown (Pie chart)
+  * Trend analysis (Line chart)
+
+---
+
+B. Expense & Income Management
+
+* Add / Edit / Delete:
+
+  * Expenses
+  * Income entries
+
+* Fields:
+
+  * Title
+  * Amount (₹ INR format)
+  * Category (Food, Travel, Salary, etc.)
+  * Date
+  * Payment Method (UPI, Bank, Cash)
+  * Notes
+
+* Smart Table:
+
+  * Sorting
+  * Filtering
+  * Pagination
+  * Inline editing
+
+---
+
+C. UPI & Bank Integration (Simulated)
+
+* Simulate transactions from:
+
+  * UPI (Google Pay / PhonePe style UI)
+  * Bank transactions
+
+* Auto-generate:
+
+  * Expense or Income entries from transaction logs
+
+* Show:
+
+  * Transaction history UI
+  * Auto-classified categories
+
+---
+
+D. Category System
+
+* Create custom categories
+* Color-coded tags
+* Category analytics (₹ + %)
+
+---
+
+3. AI Chatbot Assistant (IMPORTANT)
+
+Add a chatbot panel inside the dashboard:
+
+* Features:
+
+  * Answer questions like:
+    “How much did I spend this week?”
+    “Where am I spending the most?”
+  * Suggest:
+    “You should reduce food expenses”
+  * Show summaries:
+    “Your income is higher than expenses this month”
+
+* Use rule-based or mock AI responses (no real AI needed)
+
+---
+
+4. Smart Insights (AI-like)
+
+* Monthly summary:
+
+  * “You saved ₹5000 this month”
+* Spending pattern:
+
+  * “Most expenses happen on weekends”
+* Income vs Expense comparison
+* Budget suggestion (basic logic)
+
+---
+
+5. Agent Workflow UI (JD Matching)
+
+Visual workflow:
+
+* Data Collection
+* Processing
+* Insight Generation
+* Recommendation
+
+Display as:
+
+* Stepper / progress UI
+* Animated flow
+
+---
+
+6. API Layer (Mock but Realistic)
+
+* Use Next.js API routes
+
+Endpoints:
+
+* GET /transactions
+
+* POST /transactions
+
+* PUT /transactions
+
+* DELETE /transactions
+
+* Include:
+
+  * Loading states
+  * Error handling
+  * Retry logic
+
+---
+
+7. Design System
+
+Reusable components:
+
+* Button
+
+* Input
+
+* Modal
+
+* Card
+
+* Table
+
+* Badge
+
+* Tabs
+
+* Dropdown
+
+* Maintain:
+
+  * Consistent spacing
+  * Typography
+  * Clean UI like Stripe/Notion
+
+---
+
+8. Advanced UX
+
+* Skeleton loaders
+* Toast notifications
+* Empty state UI
+* Dark / Light mode toggle
+* Fully responsive design
+
+---
+
+9. State Management
+
+* useState
+* useEffect
+* useMemo
+* Optional: Context API
+
+---
+
+10. Performance
+
+* Lazy loading
+* Optimize re-renders
+* Debounced search
+* Efficient list rendering
+
+---
+
+11. Bonus Features
+
+* Login page UI (mock authentication)
+* Export transactions to CSV
+* Search transactions
+* Filter by date range
+* Currency formatting (₹ INR)
+
+---
+
+Output:
+
+* Fully working modern dashboard UI
+* Clean and professional SaaS design
+* Real-world structure
+* No errors
+* Ready to run
+
+---
+
+Design Style:
+
+* Fintech dashboard (like Razorpay / CRED / Stripe)
+* Minimal, modern, professional UI
+
+---
+
+IMPORTANT:
+
+Focus on:
+
+* Real-world usability
+* Clean UI/UX
+* Component reusability
+* Data-driven dashboard experience
+* Professional frontend engineering quality
