@@ -7,14 +7,10 @@ import {
   LogOut,
   Menu,
   Bell,
-  Settings,
-  User,
   Moon,
   Sun,
   ChevronDown,
   TrendingUp,
-  PieChart,
-  Download,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
@@ -93,20 +89,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
           {/* Right side actions */}
           <div className="flex items-center gap-2 ml-auto">
-            {/* Reports quick link */}
-            <Button
-              variant="outline"
-              size="sm"
-              className="hidden lg:flex items-center gap-1.5 text-xs font-medium border-primary/30 text-primary hover:bg-primary/5"
-              onClick={() => {
-                // Export as CSV logic is in transactions page
-                setLocation("/transactions");
-              }}
-            >
-              <PieChart className="h-3.5 w-3.5" />
-              Reports
-            </Button>
-
             {/* Dark mode toggle */}
             <Button
               variant="ghost"

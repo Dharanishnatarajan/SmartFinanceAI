@@ -73,11 +73,36 @@ export default function Dashboard() {
   const [period, setPeriod] = useState<Period>("monthly");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+  const [appliedStartDate, setAppliedStartDate] = useState("");
+  const [appliedEndDate, setAppliedEndDate] = useState("");
   const [showDateFilter, setShowDateFilter] = useState(false);
 
-  const { data: summary, isLoading: isLoadingSummary } = useGetSummary(
-    { period },
-    { query: { enabled: true, queryKey: getGetSummaryQueryKey({ period }) } }
+  const handleApplyDates = () => {
+    setAppliedStartDate(startDate);
+    setAppliedEndDate(endDate);
+  };
+
+  const handleClearDates = () => {
+    setStartDate("");
+    setEndDate("");
+    setAppliedStartDate("");
+    setAppliedEndDate("");
+  };
+
+  const expenseParams = {
+    period,
+    ...(appliedStartDate && { startDate: appliedStartDate }),
+    ...(appliedEndDate && { endDate: appliedEndDate }),
+  };
+
+  const { data: allTimeSummary, isLoading: isLoadingAllTime } = useGetSummary(
+    { period: "monthly" },
+    { query: { queryKey: getGetSummaryQueryKey({ period: "monthly" }) } }
+  );
+
+  const { data: periodSummary, isLoading: isLoadingPeriod } = useGetSummary(
+    expenseParams,
+    { query: { queryKey: getGetSummaryQueryKey(expenseParams) } }
   );
 
   const { data: chartData, isLoading: isLoadingCharts } = useGetChartData(
@@ -86,55 +111,51 @@ export default function Dashboard() {
   );
 
   const { data: breakdown, isLoading: isLoadingBreakdown } = useGetCategoryBreakdown(
-    { period },
-    { query: { enabled: true, queryKey: getGetCategoryBreakdownQueryKey({ period }) } }
+    expenseParams,
+    { query: { queryKey: getGetCategoryBreakdownQueryKey(expenseParams) } }
   );
 
   const { data: insights, isLoading: isLoadingInsights } = useGetAiInsights({
     query: { enabled: true, queryKey: getGetAiInsightsQueryKey() },
   });
 
-  const txParams = {
-    limit: 6,
-    ...(startDate && { startDate }),
-    ...(endDate && { endDate }),
-  };
+  const txParams = { limit: 6 };
   const { data: transactions, isLoading: isLoadingTx } = useListTransactions(txParams, {
     query: { queryKey: getListTransactionsQueryKey(txParams) },
   });
 
+  const isLoadingSummary = isLoadingAllTime || isLoadingPeriod;
+
   const kpis = [
     {
       label: "Total Balance",
-      value: summary?.totalBalance ?? 0,
-      change: summary?.balanceChange,
+      value: allTimeSummary?.totalBalance ?? 0,
       gradient: "kpi-gradient-violet",
       icon: Wallet,
-      changePositive: (summary?.balanceChange ?? 0) >= 0,
+      subtitle: "All-time net balance",
     },
     {
       label: "Total Income",
-      value: summary?.totalIncome ?? 0,
-      change: summary?.incomeChange,
+      value: allTimeSummary?.totalIncome ?? 0,
       gradient: "kpi-gradient-teal",
       icon: TrendingUp,
-      changePositive: (summary?.incomeChange ?? 0) >= 0,
+      subtitle: "All-time income",
     },
     {
       label: "Total Expenses",
-      value: summary?.totalExpenses ?? 0,
-      change: summary?.expenseChange,
+      value: periodSummary?.totalExpenses ?? 0,
+      change: periodSummary?.expenseChange,
       gradient: "kpi-gradient-rose",
       icon: TrendingDown,
-      changePositive: (summary?.expenseChange ?? 0) <= 0,
+      subtitle: appliedStartDate || appliedEndDate ? "Custom range" : `This ${period}`,
     },
     {
       label: "Savings Rate",
-      value: summary?.savingsRate ?? 0,
+      value: periodSummary?.savingsRate ?? 0,
       isPercent: true,
       gradient: "kpi-gradient-amber",
       icon: Percent,
-      changePositive: true,
+      subtitle: appliedStartDate || appliedEndDate ? "Custom range" : `This ${period}`,
     },
   ];
 
@@ -183,7 +204,7 @@ export default function Dashboard() {
           <motion.div
             initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
-            className="flex flex-wrap items-end gap-4 p-4 bg-card border rounded-2xl shadow-sm"
+            className="flex flex-wrap items-end gap-3 p-4 bg-card border rounded-2xl shadow-sm"
           >
             <div className="flex flex-col gap-1">
               <Label className="text-xs text-muted-foreground">From date</Label>
@@ -204,13 +225,28 @@ export default function Dashboard() {
               />
             </div>
             <Button
-              variant="ghost"
               size="sm"
-              className="rounded-lg text-muted-foreground"
-              onClick={() => { setStartDate(""); setEndDate(""); }}
+              className="rounded-lg"
+              onClick={handleApplyDates}
+              disabled={!startDate && !endDate}
             >
-              Clear
+              Apply
             </Button>
+            {(appliedStartDate || appliedEndDate) && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="rounded-lg text-muted-foreground"
+                onClick={handleClearDates}
+              >
+                Clear
+              </Button>
+            )}
+            {(appliedStartDate || appliedEndDate) && (
+              <span className="text-xs text-primary font-medium mt-5">
+                ✓ Expenses filtered: {appliedStartDate || "start"} → {appliedEndDate || "end"}
+              </span>
+            )}
           </motion.div>
         )}
 
@@ -241,17 +277,8 @@ export default function Dashboard() {
                       {kpi.isPercent ? `${kpi.value.toFixed(1)}%` : formatINR(kpi.value)}
                     </p>
                   )}
-                  {!isLoadingSummary && kpi.change !== undefined && (
-                    <div className="flex items-center gap-1 mt-2">
-                      {kpi.changePositive ? (
-                        <ArrowUpRight className="h-3.5 w-3.5 text-white/70" />
-                      ) : (
-                        <ArrowDownRight className="h-3.5 w-3.5 text-white/70" />
-                      )}
-                      <span className="text-xs text-white/80 font-medium">
-                        {Math.abs(kpi.change ?? 0).toFixed(1)}% vs last period
-                      </span>
-                    </div>
+                  {!isLoadingSummary && (
+                    <p className="text-xs text-white/70 mt-1.5">{(kpi as any).subtitle}</p>
                   )}
                 </div>
               </div>

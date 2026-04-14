@@ -91,6 +91,8 @@ export default function Transactions() {
   const [filterCategory, setFilterCategory] = useState("all");
   const [startDate, setStartDate] = useState("");
   const [endDate, setEndDate] = useState("");
+  const [appliedStartDate, setAppliedStartDate] = useState("");
+  const [appliedEndDate, setAppliedEndDate] = useState("");
   const [sortBy, setSortBy] = useState("date");
   const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
   const [page, setPage] = useState(1);
@@ -119,8 +121,8 @@ export default function Transactions() {
     ...(filterType !== "all" && { type: filterType }),
     ...(filterCategory !== "all" && { category: filterCategory }),
     ...(debouncedSearch && { search: debouncedSearch }),
-    ...(startDate && { startDate }),
-    ...(endDate && { endDate }),
+    ...(appliedStartDate && { startDate: appliedStartDate }),
+    ...(appliedEndDate && { endDate: appliedEndDate }),
     sortBy,
     sortOrder,
     page,
@@ -281,7 +283,7 @@ export default function Transactions() {
               <Input
                 type="date"
                 value={startDate}
-                onChange={(e) => { setStartDate(e.target.value); setPage(1); }}
+                onChange={(e) => setStartDate(e.target.value)}
                 className="w-40 h-9 rounded-lg text-sm"
               />
             </div>
@@ -290,23 +292,46 @@ export default function Transactions() {
               <Input
                 type="date"
                 value={endDate}
-                onChange={(e) => { setEndDate(e.target.value); setPage(1); }}
+                onChange={(e) => setEndDate(e.target.value)}
                 className="w-40 h-9 rounded-lg text-sm"
               />
             </div>
-            {(startDate || endDate) && (
+            <Button
+              size="sm"
+              className="rounded-lg mt-4"
+              disabled={!startDate && !endDate}
+              onClick={() => {
+                setAppliedStartDate(startDate);
+                setAppliedEndDate(endDate);
+                setPage(1);
+              }}
+            >
+              Apply
+            </Button>
+            {(appliedStartDate || appliedEndDate) && (
               <Button
                 variant="ghost"
                 size="sm"
                 className="gap-1.5 text-muted-foreground rounded-lg mt-4"
-                onClick={() => { setStartDate(""); setEndDate(""); setPage(1); }}
+                onClick={() => {
+                  setStartDate("");
+                  setEndDate("");
+                  setAppliedStartDate("");
+                  setAppliedEndDate("");
+                  setPage(1);
+                }}
               >
                 <X className="h-3.5 w-3.5" />
-                Clear dates
+                Clear
               </Button>
             )}
-            {!startDate && !endDate && (
-              <span className="text-xs text-muted-foreground mt-5">Filter transactions by date range</span>
+            {(appliedStartDate || appliedEndDate) && (
+              <span className="text-xs text-primary font-medium mt-5">
+                ✓ {appliedStartDate || "start"} → {appliedEndDate || "end"}
+              </span>
+            )}
+            {!appliedStartDate && !appliedEndDate && !startDate && !endDate && (
+              <span className="text-xs text-muted-foreground mt-5">Select dates then click Apply</span>
             )}
           </div>
         </div>
